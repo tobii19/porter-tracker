@@ -13,11 +13,15 @@ connect_args = {}
 if db_url.startswith("sqlite"):
     connect_args = {"check_same_thread": False}
 
-engine = create_engine(
-    db_url,
-    connect_args=connect_args,
-    echo=settings.DEBUG and settings.APP_ENV == "development",
-)
+engine_kwargs = {
+    "connect_args": connect_args,
+    "echo": settings.DEBUG and settings.APP_ENV == "development",
+}
+if not db_url.startswith("sqlite"):
+    engine_kwargs["pool_pre_ping"] = True
+    engine_kwargs["pool_recycle"] = 300
+
+engine = create_engine(db_url, **engine_kwargs)
 
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 
