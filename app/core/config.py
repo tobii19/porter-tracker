@@ -8,8 +8,8 @@ class Settings(BaseSettings):
     DEBUG: bool = True
     API_V1_STR: str = ""
 
-    # PostgreSQL Database
-    DATABASE_URL: str = "postgresql://postgres:postgres@localhost:5555/porter_db"
+    # PostgreSQL Database (Neon)
+    DATABASE_URL: str = "postgresql://neondb_owner:npg_6vVe8cwHhMnJ@ep-cool-hall-azqsrhe5-pooler.c-3.ap-southeast-1.aws.neon.tech/neondb?sslmode=require&channel_binding=require"
 
     # JWT Authentication
     SECRET_KEY: str = "porter-tracker-super-secret-jwt-key-for-local-dev-change-in-prod"

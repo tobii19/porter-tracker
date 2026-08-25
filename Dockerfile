@@ -19,7 +19,7 @@ COPY . .
 ENV PORT=8000
 ENV APP_ENV=production
 ENV DEBUG=False
-ENV DATABASE_URL=sqlite:///./porter_tracker.db
+ENV DATABASE_URL=postgresql://neondb_owner:npg_6vVe8cwHhMnJ@ep-cool-hall-azqsrhe5-pooler.c-3.ap-southeast-1.aws.neon.tech/neondb?sslmode=require&channel_binding=require
 
 EXPOSE 8000
 
