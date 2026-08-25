@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Porter Finance Tracker</title>
+  <meta name="description" content="Track Porter delivery earnings, shop Paytm & BharatPe income, EMI payments and daily savings in one place.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/css/style.css">
+  <link rel="stylesheet" href="/static/css/extra.css">
+</head>
+<body>
+
+  <!-- ════════════════════════════════════════════════
+       AUTH GATEWAY (shown when NOT logged in)
+  ════════════════════════════════════════════════ -->
+  <section id="auth-gate-screen">
+    <div class="auth-card-wrapper">
+      <div class="auth-brand">
+        <div class="brand-icon">🚚</div>
+        <h2>Porter Finance</h2>
+        <p>Delivery + Shop Income Tracker</p>
+      </div>
+
+      <div class="auth-tabs">
+        <button class="auth-tab-btn active" id="auth-tab-login">Sign In</button>
+        <button class="auth-tab-btn" id="auth-tab-register">Create Account</button>
+      </div>
+
+      <form id="form-gate-login">
+        <div class="form-group">
+          <label class="form-label" for="gate-login-email">Email Address</label>
+          <input type="email" id="gate-login-email" class="form-control" placeholder="driver@porter.com" required autocomplete="email">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="gate-login-password">Password</label>
+          <input type="password" id="gate-login-password" class="form-control" placeholder="••••••••" required autocomplete="current-password">
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;margin-top:10px;padding:12px;font-size:0.95rem;">
+          Sign In to Dashboard
+        </button>
+        <div style="text-align:center;margin-top:16px;">
+          <a href="#" id="gate-link-demo" style="color:var(--porter-yellow);font-size:0.84rem;text-decoration:none;font-weight:600;">
+            ✨ Try Demo Account
+          </a>
+        </div>
+      </form>
+
+      <form id="form-gate-register" style="display:none;">
+        <div class="form-group">
+          <label class="form-label" for="gate-reg-name">Full Name</label>
+          <input type="text" id="gate-reg-name" class="form-control" placeholder="Ramesh Patel" required autocomplete="name">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="gate-reg-email">Email Address</label>
+          <input type="email" id="gate-reg-email" class="form-control" placeholder="driver@example.com" required autocomplete="email">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="gate-reg-password">Password</label>
+          <input type="password" id="gate-reg-password" class="form-control" placeholder="Min 6 characters" minlength="6" required autocomplete="new-password">
+        </div>
+        <button type="submit" class="btn btn-success" style="width:100%;margin-top:10px;padding:12px;font-size:0.95rem;">
+          Create Personal Account
+        </button>
+      </form>
+
+      <div style="text-align:center;margin-top:16px;border-top:1px solid var(--border-color);padding-top:12px;">
+        <a href="/docs" target="_blank" style="color:var(--text-dim);font-size:0.78rem;text-decoration:none;">⚡ Swagger API Docs</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ════════════════════════════════════════════════
+       MAIN DASHBOARD APP (shown only after login)
+  ════════════════════════════════════════════════ -->
+  <div id="main-dashboard-app">
+    <div class="app-container">
+
+      <!-- Header -->
+      <header class="header">
+        <div class="brand">
+          <div class="brand-icon">🚚</div>
+          <div>
+            <h1 class="brand-title">Porter Finance</h1>
+          </div>
+          <span class="brand-badge">PERSONAL</span>
+        </div>
+        <div class="nav-actions">
+          <button class="btn btn-warning btn-sm" id="btn-open-allinone-modal">📝 + Daily Entry</button>
+          <a href="/docs" target="_blank" class="btn btn-secondary btn-sm">⚡ API</a>
+          <button class="btn btn-secondary btn-sm" id="btn-export-excel">📊 Excel</button>
+          <button class="btn btn-secondary btn-sm" id="btn-export-pdf">📑 PDF</button>
+          <div id="auth-section"></div>
+        </div>
+      </header>
+
+      <!-- Filter Bar -->
+      <section class="filter-bar">
+        <div class="filter-tabs">
+          <button class="tab-btn active" data-filter="all">All Time</button>
+          <button class="tab-btn" data-filter="today">Today</button>
+          <button class="tab-btn" data-filter="month">This Month</button>
+        </div>
+        <div class="filter-controls">
+          <input type="date" class="input-date" id="filter-start-date">
+          <input type="date" class="input-date" id="filter-end-date">
+          <button class="btn btn-primary btn-sm" id="btn-apply-filter">Filter</button>
+          <button class="btn btn-secondary btn-sm" id="btn-refresh-data" title="Refresh">🔄</button>
+        </div>
+      </section>
+
+      <!-- ─── KPI BANNER (4 cards) ─── -->
+      <section class="master-kpi-banner">
+        <div class="master-kpi-card porter">
+          <div class="kpi-label">🚚 Porter Net</div>
+          <div class="kpi-value porter-val" id="kpi-porter-net">₹ 0.00</div>
+          <div class="kpi-sub" id="kpi-porter-sub">Total ₹0 − Chai ₹0 − Petrol ₹0</div>
+        </div>
+        <div class="master-kpi-card" style="background:linear-gradient(135deg,rgba(16,185,129,0.12),rgba(5,150,105,0.04));border-color:rgba(16,185,129,0.3);">
+          <div class="kpi-label">🏪 Shop Net</div>
+          <div class="kpi-value" style="color:#34d399;" id="kpi-shop-net">₹ 0.00</div>
+          <div class="kpi-sub" id="kpi-shop-sub">Paytm Net ₹0 + BharatPe Net ₹0</div>
+        </div>
+        <div class="master-kpi-card emi">
+          <div class="kpi-label">💳 EMI & Saving</div>
+          <div class="kpi-value emi-val" id="kpi-emi-saving">₹ 0.00</div>
+          <div class="kpi-sub" id="kpi-emi-sub">Paytm EMI ₹0 + BP EMI ₹0 + Saving ₹0</div>
+        </div>
+        <div class="master-kpi-card net">
+          <div class="kpi-label">✨ Grand Net Balance</div>
+          <div class="kpi-value net-val" id="kpi-net-total">₹ 0.00</div>
+          <div class="kpi-sub" id="kpi-net-sub">Porter Net + Shop Net</div>
+        </div>
+      </section>
+
+      <!-- ─── QUICK ACTION CARDS ─── -->
+      <section class="action-cards-grid">
+        <div class="action-card" id="btn-open-allinone-card" style="border-color:var(--porter-yellow);background:rgba(251,191,36,0.06);">
+          <div class="action-card-info">
+            <h4 style="color:var(--porter-yellow);">📝 All-In-One Daily Entry</h4>
+            <p>Porter + Shop + EMI + Saving — enter everything at once</p>
+          </div>
+          <div class="action-btn-circle" style="background:rgba(251,191,36,0.2);color:var(--porter-yellow);border-color:var(--porter-yellow);">+</div>
+        </div>
+        <div class="action-card" id="btn-open-expense-modal">
+          <div class="action-card-info">
+            <h4>💸 Add Single Expense</h4>
+            <p>Chai/Nasto, Petrol, or other individual expenses</p>
+          </div>
+          <div class="action-btn-circle" style="background:rgba(239,68,68,0.15);color:#f87171;border-color:rgba(239,68,68,0.3);">+</div>
+        </div>
+        <div class="action-card" id="btn-open-income-modal">
+          <div class="action-card-info">
+            <h4>🚚 Add Porter Income</h4>
+            <p>Record Porter earnings separately</p>
+          </div>
+          <div class="action-btn-circle" style="background:rgba(251,191,36,0.15);color:var(--porter-yellow);border-color:rgba(251,191,36,0.3);">+</div>
+        </div>
+      </section>
+
+      <!-- ─── SECTION BREAKDOWN CARDS ─── -->
+      <main class="dashboard-grid" style="grid-template-columns:repeat(auto-fill,minmax(280px,1fr));">
+
+        <!-- PORTER SECTION CARD -->
+        <article class="dash-card" style="border-top:3px solid var(--porter-yellow);">
+          <div class="dash-card-header">
+            <h3 class="dash-card-title">
+              <span class="dash-card-icon icon-income">🚚</span>
+              Porter Earnings
+            </h3>
+            <span class="tag" style="background:rgba(251,191,36,0.15);color:var(--porter-yellow);border-color:rgba(251,191,36,0.3);" id="tag-porter-total">₹ 0</span>
+          </div>
+          <div class="stat-row">
+            <span class="stat-name">💵 Porter Cash</span>
+            <span class="stat-val" style="color:var(--porter-yellow);" id="val-porter-cash">₹ 0.00</span>
+          </div>
+          <div class="stat-row">
+            <span class="stat-name">🌐 Porter Online</span>
+            <span class="stat-val" style="color:var(--porter-yellow);" id="val-porter-online">₹ 0.00</span>
+          </div>
+          <div class="stat-row" style="border-top:1px dashed rgba(255,255,255,0.1);margin-top:4px;padding-top:8px;">
+            <span class="stat-name">= Total Porter</span>
+            <span class="stat-val" style="color:var(--porter-yellow);font-size:1.05rem;font-weight:800;" id="val-total-porter">₹ 0.00</span>
+          </div>
+          <div class="stat-row" style="margin-top:10px;padding-top:6px;border-top:1px solid rgba(255,255,255,0.08);">
+            <span class="stat-name" style="color:var(--text-muted);font-size:0.8rem;">Riding Expenses</span>
+          </div>
+          <div class="stat-row">
+            <span class="stat-name">☕ Chai / Nasto</span>
+            <span class="stat-val" style="color:#f87171;" id="val-chai-nasto">− ₹ 0.00</span>
+          </div>
+          <div class="stat-row">
+            <span class="stat-name">⛽ Petrol</span>
+            <span class="stat-val" style="color:#f87171;" id="val-petrol">− ₹ 0.00</span>
+          </div>
+          <div class="stat-row" style="border-top:1px dashed rgba(255,255,255,0.15);margin-top:4px;padding-top:8px;">
+            <span class="stat-name" style="font-weight:700;color:#fff;">Porter Net</span>
+            <span class="stat-val" style="color:#34d399;font-size:1.05rem;font-weight:800;" id="val-porter-net">₹ 0.00</span>
+          </div>
+        </article>
+
+        <!-- OWN SHOP: PAYTM CARD -->
+        <article class="dash-card" style="border-top:3px solid #60a5fa;">
+          <div class="dash-card-header">
+            <h3 class="dash-card-title">
+              <span class="dash-card-icon" style="background:rgba(96,165,250,0.15);color:#60a5fa;">💙</span>
+              Shop — Paytm
+            </h3>
+          </div>
+          <div class="stat-row">
+            <span class="stat-name">💙 Paytm Earnings</span>
+            <span class="stat-val" style="color:#60a5fa;" id="val-paytm">₹ 0.00</span>
+          </div>
+          <div class="stat-row">
+            <span class="stat-name">💳 Paytm EMI</span>
+            <span class="stat-val" style="color:#f87171;" id="val-paytm-emi">− ₹ 0.00</span>
+          </div>
+          <div class="stat-row" style="border-top:1px dashed rgba(255,255,255,0.15);margin-top:4px;padding-top:8px;">
+            <span class="stat-name" style="font-weight:700;color:#fff;">Paytm Net</span>
+            <span class="stat-val" style="color:#34d399;font-size:1.05rem;font-weight:800;" id="val-paytm-net">₹ 0.00</span>
+          </div>
+        </article>
+
+        <!-- OWN SHOP: BHARATPE CARD -->
+        <article class="dash-card" style="border-top:3px solid #f97316;">
+          <div class="dash-card-header">
+            <h3 class="dash-card-title">
+              <span class="dash-card-icon" style="background:rgba(249,115,22,0.15);color:#fb923c;">🇮🇳</span>
+              Shop — BharatPe
+            </h3>
+          </div>
+          <div class="stat-row">
+            <span class="stat-name">🇮🇳 BharatPe Earnings</span>
+            <span class="stat-val" style="color:#fb923c;" id="val-bharatpay">₹ 0.00</span>
+          </div>
+          <div class="stat-row">
+            <span class="stat-name">💳 BharatPe EMI</span>
+            <span class="stat-val" style="color:#f87171;" id="val-bharatpay-emi">− ₹ 0.00</span>
+          </div>
+          <div class="stat-row">
+            <span class="stat-name">🏦 Daily Saving</span>
+            <span class="stat-val" style="color:#c084fc;" id="val-daily-saving">− ₹ 50.00</span>
+          </div>
+          <div class="stat-row" style="border-top:1px dashed rgba(255,255,255,0.15);margin-top:4px;padding-top:8px;">
+            <span class="stat-name" style="font-weight:700;color:#fff;">BharatPe Net</span>
+            <span class="stat-val" style="color:#34d399;font-size:1.05rem;font-weight:800;" id="val-bharatpay-net">₹ 0.00</span>
+          </div>
+        </article>
+
+        <!-- GRAND SUMMARY CARD -->
+        <article class="dash-card" style="border-top:3px solid #34d399;">
+          <div class="dash-card-header">
+            <h3 class="dash-card-title">
+              <span class="dash-card-icon icon-income">📈</span>
+              Grand Summary
+            </h3>
+          </div>
+          <div class="stat-row">
+            <span class="stat-name">🚚 Porter Net</span>
+            <span class="stat-val" style="color:var(--porter-yellow);" id="val-sum-porter">₹ 0.00</span>
+          </div>
+          <div class="stat-row">
+            <span class="stat-name">💙 Paytm Net</span>
+            <span class="stat-val" style="color:#60a5fa;" id="val-sum-paytm">₹ 0.00</span>
+          </div>
+          <div class="stat-row">
+            <span class="stat-name">🇮🇳 BharatPe Net</span>
+            <span class="stat-val" style="color:#fb923c;" id="val-sum-bharatpay">₹ 0.00</span>
+          </div>
+          <div class="stat-row" style="border-top:1px dashed rgba(255,255,255,0.15);margin-top:4px;padding-top:8px;">
+            <span class="stat-name" style="font-weight:800;color:#fff;font-size:0.95rem;">Grand Net Balance</span>
+            <span class="stat-val" style="color:#34d399;font-size:1.2rem;font-weight:800;" id="val-sum-net">₹ 0.00</span>
+          </div>
+        </article>
+
+      </main>
+
+      <!-- ─── DAILY RECORDS TABLE ─── -->
+      <section class="table-card" style="margin-bottom:24px;">
+        <div class="table-header">
+          <div>
+            <h2 class="table-title">📅 Daily Financial Records</h2>
+            <p style="font-size:0.79rem;color:var(--text-muted);margin-top:2px;">Porter earnings + Shop Paytm &amp; BharatPe + EMI + Daily Saving — all in one row per day.</p>
+          </div>
+          <div class="table-tools">
+            <button class="btn btn-warning btn-sm" onclick="openModal('modal-allinone')">+ New Day</button>
+          </div>
+        </div>
+
+        <div style="overflow-x:auto;-webkit-overflow-scrolling:touch;">
+          <table class="custom-table">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Porter Total</th>
+                <th>Porter Cash</th>
+                <th>Porter Online</th>
+                <th>Chai Nasto</th>
+                <th>Petrol</th>
+                <th class="col-net">Porter Net</th>
+                <th>Paytm</th>
+                <th>Paytm EMI</th>
+                <th class="col-net">Paytm Net</th>
+                <th>BharatPe</th>
+                <th>BP EMI</th>
+                <th>Saving</th>
+                <th class="col-net">BP Net</th>
+                <th class="col-net">Grand Net</th>
+                <th>Notes</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="daily-records-table-body">
+              <tr>
+                <td colspan="17" style="text-align:center;color:var(--text-dim);padding:28px;">
+                  No daily records yet. Click <strong>+ New Day</strong> to start entering your earnings!
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ─── INDIVIDUAL TRANSACTIONS (legacy) ─── -->
+      <section class="table-card">
+        <div class="table-header">
+          <h2 class="table-title">Individual Transactions</h2>
+          <div class="table-tools">
+            <input type="text" class="search-input" id="search-transactions" placeholder="🔍 Search...">
+            <select class="input-date" id="filter-tx-type">
+              <option value="all">All Types</option>
+              <option value="income">Income</option>
+              <option value="expense">Expenses</option>
+              <option value="emi">EMI</option>
+            </select>
+          </div>
+        </div>
+        <div style="overflow-x:auto;-webkit-overflow-scrolling:touch;">
+          <table class="custom-table">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Type</th>
+                <th>Category</th>
+                <th>Amount</th>
+                <th>Payment</th>
+                <th>Description</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="tx-table-body">
+              <tr>
+                <td colspan="7" style="text-align:center;color:var(--text-dim);padding:25px;">Loading...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+    </div>
+
+    <!-- Mobile Bottom Dock -->
+    <nav class="mobile-bottom-bar">
+      <button class="mobile-nav-item" id="mobile-btn-allinone" style="color:var(--porter-yellow);">
+        <span class="mobile-nav-icon">📝</span><span>All-In-One</span>
+      </button>
+      <button class="mobile-nav-item" id="mobile-btn-expense">
+        <span class="mobile-nav-icon">💸</span><span>Expense</span>
+      </button>
+      <button class="mobile-nav-item" id="mobile-btn-income">
+        <span class="mobile-nav-icon">🚚</span><span>Income</span>
+      </button>
+      <button class="mobile-nav-item" id="mobile-btn-excel">
+        <span class="mobile-nav-icon">📊</span><span>Excel</span>
+      </button>
+      <button class="mobile-nav-item" id="mobile-btn-refresh">
+        <span class="mobile-nav-icon">🔄</span><span>Refresh</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- ════════════════════════════════════════════════
+       MODAL 0 — ALL-IN-ONE DAILY ENTRY
+  ════════════════════════════════════════════════ -->
+  <div class="modal-overlay" id="modal-allinone">
+    <div class="modal-card" style="max-width:640px;">
+      <div class="modal-header">
+        <h3 class="modal-title">📝 All-In-One Daily Entry</h3>
+        <button class="modal-close" data-close-modal="modal-allinone">&times;</button>
+      </div>
+
+      <form id="form-add-allinone" autocomplete="off">
+        <input type="hidden" id="allinone-edit-id" value="">
+
+        <div class="form-group">
+          <label class="form-label" for="aio-date">📅 Date</label>
+          <input type="date" id="aio-date" class="form-control" required>
+        </div>
+
+        <!-- SECTION A: PORTER -->
+        <div class="aio-section-header" style="background:rgba(251,191,36,0.08);border:1px solid rgba(251,191,36,0.2);border-radius:8px;padding:8px 12px;margin:12px 0 6px;">
+          <span style="color:var(--porter-yellow);font-weight:700;font-size:0.9rem;">🚚 SECTION A — PORTER EARNINGS</span>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+          <div class="form-group" style="grid-column:span 2;">
+            <label class="form-label" for="aio-porter" style="color:var(--porter-yellow);">Total Porter Earnings (₹)</label>
+            <input type="number" step="0.01" min="0" id="aio-porter" class="form-control aio-calc" placeholder="e.g. 2500">
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="aio-porter-cash">💵 Porter Cash (₹)</label>
+            <input type="number" step="0.01" min="0" id="aio-porter-cash" class="form-control" placeholder="Cash from Porter">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="aio-porter-online">🌐 Porter Online (₹)</label>
+            <input type="number" step="0.01" min="0" id="aio-porter-online" class="form-control" placeholder="Online from Porter">
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="aio-chai">☕ Chai / Nasto expense (₹)</label>
+            <input type="number" step="0.01" min="0" id="aio-chai" class="form-control aio-calc" placeholder="0.00">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="aio-petrol">⛽ Petrol expense (₹)</label>
+            <input type="number" step="0.01" min="0" id="aio-petrol" class="form-control aio-calc" placeholder="0.00">
+          </div>
+        </div>
+
+        <!-- Preview A -->
+        <div class="aio-preview-row" id="preview-porter">
+          <span style="color:var(--text-muted);font-size:0.82rem;">Porter Net = Total Porter − Chai − Petrol</span>
+          <span id="prev-porter-net" style="color:#34d399;font-weight:700;">₹ 0.00</span>
+        </div>
+
+        <!-- SECTION B: OWN SHOP -->
+        <div class="aio-section-header" style="background:rgba(16,185,129,0.08);border:1px solid rgba(16,185,129,0.2);border-radius:8px;padding:8px 12px;margin:14px 0 6px;">
+          <span style="color:#34d399;font-weight:700;font-size:0.9rem;">🏪 SECTION B — OWN SHOP EARNINGS</span>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+          <div class="form-group">
+            <label class="form-label" for="aio-paytm" style="color:#60a5fa;">💙 Paytm Shop Earnings (₹)</label>
+            <input type="number" step="0.01" min="0" id="aio-paytm" class="form-control aio-calc" placeholder="0.00">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="aio-paytm-emi" style="color:#f87171;">💳 Paytm EMI (₹)</label>
+            <input type="number" step="0.01" min="0" id="aio-paytm-emi" class="form-control aio-calc" placeholder="0.00">
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="aio-bharatpay" style="color:#fb923c;">🇮🇳 BharatPe Shop Earnings (₹)</label>
+            <input type="number" step="0.01" min="0" id="aio-bharatpay" class="form-control aio-calc" placeholder="0.00">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="aio-bharatpay-emi" style="color:#f87171;">💳 BharatPe EMI (₹)</label>
+            <input type="number" step="0.01" min="0" id="aio-bharatpay-emi" class="form-control aio-calc" placeholder="0.00">
+          </div>
+
+          <div class="form-group" style="grid-column:span 2;">
+            <label class="form-label" for="aio-daily-saving" style="color:#c084fc;">🏦 Daily Saving (₹) — default ₹50</label>
+            <input type="number" step="0.01" min="0" id="aio-daily-saving" class="form-control aio-calc" placeholder="50" value="50">
+          </div>
+        </div>
+
+        <!-- Preview B rows -->
+        <div class="aio-preview-row" id="preview-paytm">
+          <span style="color:var(--text-muted);font-size:0.82rem;">Paytm Net = Paytm − Paytm EMI</span>
+          <span id="prev-paytm-net" style="color:#60a5fa;font-weight:700;">₹ 0.00</span>
+        </div>
+        <div class="aio-preview-row" id="preview-bharatpay">
+          <span style="color:var(--text-muted);font-size:0.82rem;">BharatPe Net = BharatPe − EMI − Daily Saving</span>
+          <span id="prev-bharatpay-net" style="color:#fb923c;font-weight:700;">₹ 0.00</span>
+        </div>
+
+        <!-- GRAND TOTAL PREVIEW -->
+        <div style="background:rgba(0,0,0,0.5);border:1px solid rgba(52,211,153,0.3);border-radius:10px;padding:14px 18px;margin:14px 0;">
+          <div style="display:flex;justify-content:space-between;font-size:0.83rem;color:var(--text-muted);margin-bottom:6px;">
+            <span>Total Earned (Porter + Paytm + BharatPe):</span>
+            <span id="prev-total-earned" style="color:var(--porter-yellow);font-weight:700;">₹ 0.00</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;font-size:0.83rem;color:var(--text-muted);margin-bottom:6px;">
+            <span>Total Deductions (Expenses + EMI + Saving):</span>
+            <span id="prev-total-deduct" style="color:#f87171;font-weight:700;">₹ 0.00</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;font-size:1.05rem;font-weight:800;color:#fff;border-top:1px dashed rgba(52,211,153,0.25);padding-top:8px;margin-top:4px;">
+            <span>Grand Net Balance:</span>
+            <span id="prev-grand-net" style="color:#34d399;">₹ 0.00</span>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="aio-notes">Notes (Optional)</label>
+          <input type="text" id="aio-notes" class="form-control" placeholder="e.g. Morning airport + evening market, good day">
+        </div>
+
+        <button type="submit" class="btn btn-warning" id="aio-submit-btn" style="width:100%;padding:13px;font-size:0.97rem;">
+          💾 Save All-In-One Day Entry
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 1 — Add Expense -->
+  <div class="modal-overlay" id="modal-expense">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 class="modal-title">💸 Record Expense</h3>
+        <button class="modal-close" data-close-modal="modal-expense">&times;</button>
+      </div>
+      <form id="form-add-expense">
+        <div class="form-group">
+          <label class="form-label" for="exp-category">Expense Category</label>
+          <select id="exp-category" class="form-control" required>
+            <option value="chai_nasto">☕ Chai Nasto</option>
+            <option value="petrol">⛽ Petrol</option>
+            <option value="other">🏷️ Other</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="exp-amount">Amount (₹)</label>
+          <input type="number" step="0.01" min="1" id="exp-amount" class="form-control" placeholder="e.g. 150" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="exp-payment-method">Payment Method</label>
+          <select id="exp-payment-method" class="form-control" required>
+            <option value="cash">Cash</option>
+            <option value="porter_cash">Porter Cash</option>
+            <option value="porter_online">Porter Online</option>
+            <option value="paytm">Paytm</option>
+            <option value="bharatpay">BharatPe</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="exp-date">Date</label>
+          <input type="date" id="exp-date" class="form-control" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="exp-desc">Description (Optional)</label>
+          <input type="text" id="exp-desc" class="form-control" placeholder="e.g. Bike petrol 5L">
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;margin-top:10px;padding:12px;">Save Expense</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 2 — Add Income -->
+  <div class="modal-overlay" id="modal-income">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 class="modal-title">🚚 Add Porter Income</h3>
+        <button class="modal-close" data-close-modal="modal-income">&times;</button>
+      </div>
+      <form id="form-add-income">
+        <div class="form-group">
+          <label class="form-label" for="income-amount">Amount (₹)</label>
+          <input type="number" step="0.01" min="1" id="income-amount" class="form-control" placeholder="e.g. 2500" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="income-source">Source</label>
+          <input type="text" id="income-source" class="form-control" value="porter" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="income-date">Date</label>
+          <input type="date" id="income-date" class="form-control" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="income-desc">Description (Optional)</label>
+          <input type="text" id="income-desc" class="form-control" placeholder="e.g. Full day Porter trips">
+        </div>
+        <button type="submit" class="btn btn-warning" style="width:100%;margin-top:10px;padding:12px;">Save Income</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div class="toast-container" id="toast-container"></div>
+
+  <script src="/static/js/app.js"></script>
+</body>
+</html>

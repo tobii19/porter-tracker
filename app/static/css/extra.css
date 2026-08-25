@@ -1,0 +1,25 @@
+/* ── Extra styles for All-In-One modal ── */
+.aio-preview-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: rgba(0, 0, 0, 0.3);
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  padding: 7px 12px;
+  margin: 4px 0 8px;
+  font-size: 0.83rem;
+}
+
+.col-net {
+  color: #34d399;
+  font-weight: 700;
+}
+
+/* KPI sub-text */
+.kpi-sub {
+  font-size: 0.7rem;
+  color: rgba(255,255,255,0.45);
+  margin-top: 4px;
+  line-height: 1.4;
+}
