@@ -21,6 +21,10 @@ class Settings(BaseSettings):
     EMAIL_FROM: str = "onboarding@resend.dev"
     OTP_EXPIRE_MINUTES: int = 10
 
+    # Firebase Storage & Firestore Configuration
+    FIREBASE_CREDENTIALS_PATH: str = ""
+    FIREBASE_STORAGE_BUCKET: str = ""
+
     # CORS
     CORS_ORIGINS: List[str] = [
         "http://localhost:3000",
