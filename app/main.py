@@ -91,8 +91,9 @@ if os.path.exists(static_dir):
     app.mount("/static", StaticFiles(directory=static_dir), name="static")
 
 
-# Serve Frontend Web App at root /
+# Serve Frontend Web App at root / and /index.html
 @app.get("/", tags=["Frontend"])
+@app.get("/index.html", tags=["Frontend"])
 async def serve_frontend():
     index_file = os.path.join(static_dir, "index.html")
     if os.path.exists(index_file):
@@ -103,6 +104,28 @@ async def serve_frontend():
         "version": "1.0.0",
         "docs_url": "/docs",
     }
+
+
+from starlette.exceptions import HTTPException as StarletteHTTPException
+
+@app.exception_handler(StarletteHTTPException)
+async def custom_http_exception_handler(request: Request, exc: StarletteHTTPException):
+    if exc.status_code == status.HTTP_404_NOT_FOUND:
+        path = request.url.path
+        # For API endpoints or static assets, return standard 404 JSON
+        if any(path.startswith(prefix) for prefix in ["/auth", "/income", "/expense", "/emi", "/dashboard", "/reports", "/records", "/api", "/static", "/docs", "/openapi.json", "/redoc"]):
+            return JSONResponse(
+                status_code=status.HTTP_404_NOT_FOUND,
+                content={"detail": "Not Found"},
+            )
+        # Fallback to frontend index.html for UI navigation
+        index_file = os.path.join(static_dir, "index.html")
+        if os.path.exists(index_file):
+            return FileResponse(index_file)
+    return JSONResponse(
+        status_code=exc.status_code,
+        content={"detail": exc.detail},
+    )
 
 
 @app.get("/api/health", tags=["Health"])
